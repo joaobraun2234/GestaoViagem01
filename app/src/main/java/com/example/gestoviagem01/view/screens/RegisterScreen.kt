@@ -8,8 +8,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.gestoviagem01.MyApp
 import com.example.gestoviagem01.viewmodel.RegisterViewModel
 import com.example.trip.ui.components.EmailField
 import com.example.trip.ui.components.InputField
@@ -18,7 +20,11 @@ import com.example.trip.ui.components.PasswordField
 @Composable
 fun RegisterScreen(
     onBack: () -> Unit,
-    vm: RegisterViewModel = viewModel()
+    vm: RegisterViewModel = viewModel(
+        factory = RegisterViewModel.Factory(
+            (LocalContext.current.applicationContext as MyApp).authRepository
+        )
+    )
 ) {
 
     var tentou by remember { mutableStateOf(false) }
@@ -28,6 +34,7 @@ fun RegisterScreen(
     val fone = vm.fone.value
     val senha = vm.senha.value
     val confirmar = vm.confirmarSenha.value
+    val erro = vm.erro.value
 
     val senhaDiferente = senha != confirmar && confirmar.isNotEmpty()
     val formValido = nome.isNotEmpty() && email.isNotEmpty() &&
@@ -71,18 +78,27 @@ fun RegisterScreen(
                 Text("As senhas não coincidem", color = MaterialTheme.colorScheme.error)
             }
 
+            if (erro != null) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(erro, color = MaterialTheme.colorScheme.error)
+            }
+
             Spacer(modifier = Modifier.height(20.dp))
 
             Button(
                 onClick = {
                     tentou = true
                     if (!formValido) return@Button
-                    onBack()
+                    vm.registrar(onBack)
                 },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = formValido
+                enabled = formValido && !vm.carregando.value
             ) {
-                Text("Registrar")
+                if (vm.carregando.value) {
+                    CircularProgressIndicator(modifier = Modifier.size(20.dp))
+                } else {
+                    Text("Registrar")
+                }
             }
 
             TextButton(onClick = onBack) {

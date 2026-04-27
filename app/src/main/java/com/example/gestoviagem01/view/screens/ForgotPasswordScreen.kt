@@ -7,20 +7,30 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.gestoviagem01.MyApp
 import com.example.gestoviagem01.viewmodel.ForgotPasswordViewModel
 import com.example.trip.ui.components.EmailField
+import com.example.trip.ui.components.PasswordField
 
 @Composable
 fun ForgotPasswordScreen(
     onBack: () -> Unit,
-    vm: ForgotPasswordViewModel = viewModel()
+    vm: ForgotPasswordViewModel = viewModel(
+        factory = ForgotPasswordViewModel.Factory(
+            (LocalContext.current.applicationContext as MyApp).authRepository
+        )
+    )
 ) {
 
     var tentou by remember { mutableStateOf(false) }
     val email = vm.email.value
-    val erro = tentou && email.isEmpty()
+    val novaSenha = vm.novaSenha.value
+    val erro = vm.erro.value
+    val erroEmail = tentou && email.isEmpty()
+    val erroSenha = tentou && novaSenha.isEmpty()
 
     val gradient = Brush.verticalGradient(
         listOf(
@@ -49,8 +59,21 @@ fun ForgotPasswordScreen(
 
             EmailField(email) { vm.email.value = it }
 
-            if (erro) {
+            if (erroEmail) {
                 Text("Email obrigatório", color = MaterialTheme.colorScheme.error)
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            PasswordField(novaSenha) { vm.novaSenha.value = it }
+
+            if (erroSenha) {
+                Text("Nova senha obrigatória", color = MaterialTheme.colorScheme.error)
+            }
+
+            if (erro != null) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(erro, color = MaterialTheme.colorScheme.error)
             }
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -58,12 +81,17 @@ fun ForgotPasswordScreen(
             Button(
                 onClick = {
                     tentou = true
-                    if (email.isEmpty()) return@Button
-                    onBack()
+                    if (email.isEmpty() || novaSenha.isEmpty()) return@Button
+                    vm.recuperar(onBack)
                 },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !vm.carregando.value
             ) {
-                Text("Enviar")
+                if (vm.carregando.value) {
+                    CircularProgressIndicator(modifier = Modifier.size(20.dp))
+                } else {
+                    Text("Enviar")
+                }
             }
 
             TextButton(onClick = onBack) {

@@ -7,8 +7,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.gestoviagem01.MyApp
 import com.example.gestoviagem01.viewmodel.LoginViewModel
 import com.example.trip.ui.components.EmailField
 import com.example.trip.ui.components.PasswordField
@@ -18,13 +20,18 @@ fun LoginScreen(
     onNavigateRegister: () -> Unit,
     onNavigateForgot: () -> Unit,
     onNavigateMenu: () -> Unit,
-    vm: LoginViewModel = viewModel()
+    vm: LoginViewModel = viewModel(
+        factory = LoginViewModel.Factory(
+            (LocalContext.current.applicationContext as MyApp).authRepository
+        )
+    )
 ) {
 
     var tentou by remember { mutableStateOf(false) }
 
     val email = vm.email.value
     val senha = vm.senha.value
+    val erro = vm.erro.value
 
     val erroEmail = tentou && email.isEmpty()
     val erroSenha = tentou && senha.isEmpty()
@@ -70,18 +77,27 @@ fun LoginScreen(
                 Text("Senha obrigatória", color = MaterialTheme.colorScheme.error)
             }
 
+            if (erro != null) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(erro, color = MaterialTheme.colorScheme.error)
+            }
+
             Spacer(modifier = Modifier.height(20.dp))
 
             Button(
                 onClick = {
                     tentou = true
                     if (!formValido) return@Button
-                    onNavigateMenu()
+                    vm.entrar(onNavigateMenu)
                 },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = formValido
+                enabled = formValido && !vm.carregando.value
             ) {
-                Text("Entrar")
+                if (vm.carregando.value) {
+                    CircularProgressIndicator(modifier = Modifier.size(20.dp))
+                } else {
+                    Text("Entrar")
+                }
             }
 
             TextButton(onClick = onNavigateForgot) {
