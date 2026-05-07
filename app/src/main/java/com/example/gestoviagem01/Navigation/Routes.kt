@@ -5,4 +5,8 @@ sealed class Routes(val route: String) {
     object Register : Routes("register")
     object Forgot : Routes("forgot")
     object Menu : Routes("menu")
+    object NovaViagem : Routes("nova_viagem")
+    data class EditarViagem(val id: Long) : Routes("editar_viagem")
+    object MinhasViagens : Routes("minhas_viagens")
+    object Sobre : Routes("sobre")
 }

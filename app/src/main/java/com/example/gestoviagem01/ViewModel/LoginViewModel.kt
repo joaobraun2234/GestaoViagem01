@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.gestoviagem01.data.repository.AuthRepository
+import com.example.gestoviagem01.session.Session
 import kotlinx.coroutines.launch
 
 class LoginViewModel(private val authRepository: AuthRepository) : ViewModel() {
@@ -21,6 +22,7 @@ class LoginViewModel(private val authRepository: AuthRepository) : ViewModel() {
             val result = authRepository.login(email.value, senha.value)
             carregando.value = false
             if (result.isSuccess) {
+                Session.userId = result.getOrNull()?.id ?: 0L
                 onSuccess()
             } else {
                 erro.value = result.exceptionOrNull()?.message
