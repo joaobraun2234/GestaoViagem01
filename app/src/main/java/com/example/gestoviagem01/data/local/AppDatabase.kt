@@ -6,20 +6,26 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.example.gestoviagem01.data.local.dao.FotoDao
+import com.example.gestoviagem01.data.local.dao.GastoDao
 import com.example.gestoviagem01.data.local.dao.UserDao
 import com.example.gestoviagem01.data.local.dao.ViagemDao
+import com.example.gestoviagem01.data.local.entity.FotoEntity
+import com.example.gestoviagem01.data.local.entity.GastoEntity
 import com.example.gestoviagem01.data.local.entity.UserEntity
 import com.example.gestoviagem01.data.local.entity.ViagemEntity
 
 @Database(
-    entities = [UserEntity::class, ViagemEntity::class],
-    version = 2,
+    entities = [UserEntity::class, ViagemEntity::class, FotoEntity::class, GastoEntity::class],
+    version = 4,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun userDao(): UserDao
     abstract fun viagemDao(): ViagemDao
+    abstract fun fotoDao(): FotoDao
+    abstract fun gastoDao(): GastoDao
 
     companion object {
 
@@ -59,6 +65,38 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS fotos (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        viagemId INTEGER NOT NULL,
+                        uri TEXT NOT NULL,
+                        timestamp INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS gastos (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        viagemId INTEGER NOT NULL,
+                        descricao TEXT NOT NULL,
+                        valor REAL NOT NULL,
+                        categoria TEXT NOT NULL,
+                        data INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
         @Volatile
         private var INSTANCE: AppDatabase? = null
 
@@ -69,7 +107,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "gestao_viagem.db"
                 )
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                     .build().also { INSTANCE = it }
             }
     }
