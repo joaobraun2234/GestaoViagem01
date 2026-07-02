@@ -24,5 +24,15 @@ interface ViagemDao {
 
     @Query("SELECT * FROM viagens WHERE id = :id LIMIT 1")
     suspend fun findById(id: Long): ViagemEntity?
+
+    @Query("""
+        SELECT * FROM viagens 
+        WHERE LOWER(destino) LIKE '%' || LOWER(:city) || '%'
+        AND :now >= dataInicio 
+        AND :now <= dataFim
+        AND userId = :userId
+        LIMIT 1
+    """)
+    suspend fun findViagemAtualPorCidade(city: String, now: Long, userId: Long): ViagemEntity?
 }
 

@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.example.gestoviagem01.session.Session
 
 data class MenuUiState(
     val hasPermission: Boolean = false,
@@ -45,7 +46,7 @@ class MenuViewModel(
                 }
                 .collect { locationInfo ->
                     val city = locationInfo.city
-                    val viagem = if (city != null) viagemRepository.findViagemAtualPorCidade(city) else null
+                    val viagem = if (city != null) viagemRepository.findViagemAtualPorCidade(city, Session.userId) else null
                     val totalGastos = if (viagem != null) gastoRepository.getTotalGastos(viagem.id) else 0.0
                     _uiState.update {
                         it.copy(

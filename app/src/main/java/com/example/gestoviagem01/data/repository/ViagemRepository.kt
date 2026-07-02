@@ -22,6 +22,9 @@ class ViagemRepository(private val viagemDao: ViagemDao) {
 
     suspend fun findById(id: Long): ViagemEntity? = viagemDao.findById(id)
 
+    suspend fun findViagemAtualPorCidade(city: String, userId: Long): ViagemEntity? =
+        viagemDao.findViagemAtualPorCidade(city, System.currentTimeMillis(), userId)
+
     suspend fun deletar(viagem: ViagemEntity): Result<Unit> {
         return try {
             viagemDao.delete(viagem)
